@@ -1,0 +1,179 @@
+Microsoft Windows [Version 10.0.22000.2538]
+(c) Microsoft Corporation. All rights reserved.
+
+C:\Program Files\MySQL\MySQL Server 8.0\bin>mysql -h localhost -u root -p
+Enter password: ****
+Welcome to the MySQL monitor.  Commands end with ; or \g.
+Your MySQL connection id is 13
+Server version: 8.0.42 MySQL Community Server - GPL
+
+Copyright (c) 2000, 2025, Oracle and/or its affiliates.
+
+Oracle is a registered trademark of Oracle Corporation and/or its
+affiliates. Other names may be trademarks of their respective
+owners.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+mysql> use demo;
+Database changed
+mysql> create table pilot(pid int PRIMARY KEY, pname varchar(20));
+Query OK, 0 rows affected (0.02 sec)
+
+mysql> create table flight(fid int PRIMARY KEY, ftype varchar(30), capacity int);
+Query OK, 0 rows affected (0.02 sec)
+
+mysql> create table route( pid int, fid int, from_city varchar(30), to_city varchar(40), FOREIGN KEY(pid) REFERENCES pilot(pid), FOREIGN KEY(fid) REFERENCES flight(fid)
+    -> );
+Query OK, 0 rows affected (0.05 sec)
+
+mysql> desc pilot;
++-------+-------------+------+-----+---------+-------+
+| Field | Type        | Null | Key | Default | Extra |
++-------+-------------+------+-----+---------+-------+
+| pid   | int         | NO   | PRI | NULL    |       |
+| pname | varchar(20) | YES  |     | NULL    |       |
++-------+-------------+------+-----+---------+-------+
+2 rows in set (0.00 sec)
+
+mysql> desc flight;
++----------+-------------+------+-----+---------+-------+
+| Field    | Type        | Null | Key | Default | Extra |
++----------+-------------+------+-----+---------+-------+
+| fid      | int         | NO   | PRI | NULL    |       |
+| ftype    | varchar(30) | YES  |     | NULL    |       |
+| capacity | int         | YES  |     | NULL    |       |
++----------+-------------+------+-----+---------+-------+
+3 rows in set (0.00 sec)
+
+mysql> desc route;
++-----------+-------------+------+-----+---------+-------+
+| Field     | Type        | Null | Key | Default | Extra |
++-----------+-------------+------+-----+---------+-------+
+| pid       | int         | YES  | MUL | NULL    |       |
+| fid       | int         | YES  | MUL | NULL    |       |
+| from_city | varchar(30) | YES  |     | NULL    |       |
+| to_city   | varchar(40) | YES  |     | NULL    |       |
++-----------+-------------+------+-----+---------+-------+
+4 rows in set (0.00 sec)
+
+mysql> INSERT INTO pilot(pid, pname)
+    -> VALUES
+    -> (101, 'kiran'),
+    -> (102, 'aniket'),
+    -> (103, 'Mr. kapoor'),
+    -> (104, 'nilesh');
+Query OK, 4 rows affected (0.01 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql> INSERT INTO flight(fid, ftype, capacity)
+    -> VALUES
+    -> (111, 'Boeing 747', 440),
+    -> (112, 'Airbus A320',130),
+    -> (113, 'Airbus A327',590),
+    -> (114, 'Embraer E190',180);
+Query OK, 4 rows affected (0.01 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql> INSERT INTO route (pid, fid, from_city, to_city) VALUES
+    -> (101, 111, 'Delhi', 'Mumbai'),
+    -> (102, 112, 'Pune', 'Hyderabad'),
+    -> (103, 113, 'Surat', 'Mumbai'),
+    -> (101, 114, 'Pune', 'Delhi'),
+    -> (104, 111, 'Bangalore', 'Chennai'),
+    -> (102, 113, 'Mumbai', 'Surat');
+Query OK, 6 rows affected (0.01 sec)
+Records: 6  Duplicates: 0  Warnings: 0
+
+mysql> SELECT * FROM pilot;
++-----+------------+
+| pid | pname      |
++-----+------------+
+| 101 | kiran      |
+| 102 | aniket     |
+| 103 | Mr. kapoor |
+| 104 | nilesh     |
++-----+------------+
+4 rows in set (0.00 sec)
+
+mysql> SELECT * FROM flight;
++-----+--------------+----------+
+| fid | ftype        | capacity |
++-----+--------------+----------+
+| 111 | Boeing 747   |      440 |
+| 112 | Airbus A320  |      130 |
+| 113 | Airbus A327  |      590 |
+| 114 | Embraer E190 |      180 |
++-----+--------------+----------+
+4 rows in set (0.00 sec)
+
+mysql> SELECT * FROM route;
++------+------+-----------+-----------+
+| pid  | fid  | from_city | to_city   |
++------+------+-----------+-----------+
+|  101 |  111 | Delhi     | Mumbai    |
+|  102 |  112 | Pune      | Hyderabad |
+|  103 |  113 | Surat     | Mumbai    |
+|  101 |  114 | Pune      | Delhi     |
+|  104 |  111 | Bangalore | Chennai   |
+|  102 |  113 | Mumbai    | Surat     |
++------+------+-----------+-----------+
+6 rows in set (0.00 sec)
+
+mysql> SELECT *
+    -> FROM flight
+    -> WHERE capacity > 300;
++-----+-------------+----------+
+| fid | ftype       | capacity |
++-----+-------------+----------+
+| 111 | Boeing 747  |      440 |
+| 113 | Airbus A327 |      590 |
++-----+-------------+----------+
+2 rows in set (0.00 sec)
+
+mysql> SELECT *
+    -> FROM route
+    -> WHERE (from_city = 'Surat' AND to_city = 'Mumbai')
+    ->    OR (from_city = 'Mumbai' AND to_city = 'Surat');
++------+------+-----------+---------+
+| pid  | fid  | from_city | to_city |
++------+------+-----------+---------+
+|  103 |  113 | Surat     | Mumbai  |
+|  102 |  113 | Mumbai    | Surat   |
++------+------+-----------+---------+
+2 rows in set (0.00 sec)
+
+mysql> SELECT DISTINCT pilot.pname
+    -> FROM pilot
+    -> JOIN route ON pilot.pid = route.pid
+    -> WHERE route.from_city = 'Pune';
++--------+
+| pname  |
++--------+
+| aniket |
+| kiran  |
++--------+
+2 rows in set (0.00 sec)
+
+mysql> SELECT route.*
+    -> FROM route
+    -> JOIN pilot ON route.pid = pilot.pid
+    -> WHERE pilot.pname = 'Mr. kapoor';
++------+------+-----------+---------+
+| pid  | fid  | from_city | to_city |
++------+------+-----------+---------+
+|  103 |  113 | Surat     | Mumbai  |
++------+------+-----------+---------+
+1 row in set (0.00 sec)
+
+mysql> SELECT *
+    -> FROM pilot
+    -> WHERE pname LIKE 'A%' AND pname NOT LIKE '%A';
++-----+--------+
+| pid | pname  |
++-----+--------+
+| 102 | aniket |
++-----+--------+
+1 row in set (0.00 sec)
+
+mysql>

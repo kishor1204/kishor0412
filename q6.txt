@@ -1,0 +1,71 @@
+Question:
+Consider following database Cricket_play(p_id, Name, Address) Matches(Match_code,
+match_date, match_place) Score(p_id, match_code, score) Write following queries in SQL
+i) List player name, match_date, match_place, and score of each player
+4
+ii) List all those players, whose maximum score is higher than 50 
+Enter password: ****
+Welcome to the MySQL monitor.  Commands end with ; or \g.
+Your MySQL connection id is 57
+Server version: 9.3.0 MySQL Community Server - GPL
+
+Copyright (c) 2000, 2025, Oracle and/or its affiliates.
+
+Oracle is a registered trademark of Oracle Corporation and/or its
+affiliates. Other names may be trademarks of their respective
+owners.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+mysql> use demo;
+Database changed
+mysql>  create table Cricket_play (p_id int primary key, Name varchar(30), Address varchar(50));
+Query OK, 0 rows affected (0.250 sec)
+
+mysql> create table Matches (Match_code int primary key,match_date date,match_place varchar(50));
+Query OK, 0 rows affected (0.345 sec)
+
+mysql> create table Score (p_id int,match_code int,score int,primary key(p_id, match_code),foreign key (p_id) references Cricket_play(p_id),foreign key (match_code) references Matches(Match_code));
+Query OK, 0 rows affected (0.576 sec)
+
+mysql> insert into Cricket_play values
+    -> (101, 'Kishor', 'Beed'),
+    -> (102, 'Divya', 'Pune'),
+    -> (103, 'Laxmi', 'Solapur');
+Query OK, 3 rows affected (0.174 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+mysql> insert into Matches values
+    -> (201, '2025-08-01', 'Beed'),
+    -> (202, '2025-08-03', 'Pune'),
+    -> (203, '2025-08-05', 'Solapur');
+Query OK, 3 rows affected (0.193 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+mysql> insert into Score values
+    -> (101, 201, 60),
+    -> (101, 202, 45),
+    -> (102, 201, 30),
+    -> (102, 203, 55),
+    -> (103, 202, 70),
+    -> (103, 203, 40);
+Query OK, 6 rows affected (0.186 sec)
+Records: 6  Duplicates: 0  Warnings: 0
+
+mysql> select c.Name, m.match_date, m.match_place, s.score
+    -> from Cricket_play c
+    -> join Score s on c.p_id = s.p_id
+    -> join Matches m on s.match_code = m.Match_code;
++--------+------------+-------------+-------+
+| Name   | match_date | match_place | score |
++--------+------------+-------------+-------+
+| Kishor | 2025-08-01 | Beed        |    60 |
+| kishor | 2025-08-03 | Pune        |    45 |
+| Divya  | 2025-08-01 | Mumbai      |    30 |
+| Divya  | 2025-08-05 | Beed        |    55 |
+| Laxmi  | 2025-08-03 | Pune        |    70 |
+| Laxmi  | 2025-08-05 | Beed        |    40 |
++--------+------------+-------------+-------+
+6 rows in set (0.014 sec)
+
+mysql>

@@ -1,0 +1,66 @@
+Enter password: ****
+Welcome to the MySQL monitor.  Commands end with ; or \g.
+Your MySQL connection id is 10
+Server version: 9.3.0 MySQL Community Server - GPL
+
+Copyright (c) 2000, 2025, Oracle and/or its affiliates.
+
+Oracle is a registered trademark of Oracle Corporation and/or its
+affiliates. Other names may be trademarks of their respective
+owners.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+mysql> use inventory;
+Database changed
+mysql> create table student (Rollno INT PRIMARY KEY,Name VARCHAR (50),Address VARCHAR(50));
+Query OK, 0 rows affected (0.369 sec)
+
+mysql> create table subject (Sub_code INT PRIMARY KEY,Sub_name VARCHAR(50));
+Query OK, 0 rows affected (0.311 sec)
+
+mysql> create table marks(rollno int, sub_code int, marks int, FOREIGN KEY(rollno) REFERENCES student(rollno), FOREIGN KEY(sub_code) REFERENCES subject(sub_code)
+ -> );
+
+mysql> Insert into student
+    -> VALUES
+    -> (1,'kishor','pune'),
+    -> (2,'Sneha','Mumbai'),
+    -> (3,'Rahul','Nager');
+Query OK, 3 rows affected (0.144 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+mysql> insert into subject
+    -> VALUES
+    -> (101, 'Dbms'),
+    -> (102, 'Iot'),
+    -> (103, 'spos');
+Query OK, 3 rows affected (0.058 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+mysql> insert into marks
+    -> VALUES
+    -> (1,101,85),
+    -> (1,102,90),
+    -> (1,103,80),
+    -> (2,101,75),
+    -> (2,102,70),
+    -> (2,103,65),
+    -> (3,101,88),
+    -> (3,102,92),
+    -> (3,103,84);
+Query OK, 9 rows affected (0.058 sec)
+Records: 9  Duplicates: 0  Warnings: 0
+
+mysql> SELECT s.RollNo, s.Name, AVG(m.Marks) AS Average_Marks
+    -> FROM Student s
+    -> JOIN Marks m ON s.RollNo = m.Rollno
+    -> GROUP BY s.RollNo,s.Name;
+
++--------+---------+---------------+
+| RollNo | Name    | Average_Marks |
++--------+---------+---------------+
+|      1 | kishor  |       85.0000 |
+|      2 | Sneha   |       70.0000 |
+|      3 | Rahul   |       88.0000 |
++--------+---------+---------------+
